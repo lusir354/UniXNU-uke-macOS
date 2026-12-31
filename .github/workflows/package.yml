@@ -133,13 +133,21 @@ jobs:
             exit 1
           fi
 
+      - name: Download verified 192 GiB Data seed
+        run: |
+          set -euo pipefail
+          mkdir -p seed
+          curl -fsSL -H "Authorization: Bearer ${{ github.token }}" -H "Accept: application/vnd.github+json" https://api.github.com/repos/lusir354/UniXNU-uke-macOS/actions/artifacts/18367860092/zip -o seed/data.zip
+          unzip -q seed/data.zip -d seed
+          echo "4d7d17c56825a1b59b4ad8514f019506c1d2b30db48ab9db3084ce0784ee1bde  seed/data.dbr" | shasum -a 256 -c -
+
       - name: package
         working-directory: device
         env:
           UNIXNU_UNIQUE_CHIP_ID: ${{ secrets.UNIXNU_UNIQUE_CHIP_ID }}
           GITHUB_TOKEN: ${{ github.token }}
           OS_PROFILE: ${{ inputs.os }}
-        run: scripts/package.sh --os "$OS_PROFILE" --uefi ../uefi-uke
+        run: scripts/package.sh --os "$OS_PROFILE" --uefi ../uefi-uke --data-ramdisk "$GITHUB_WORKSPACE/seed/data.dbr"
 
       - name: images
         uses: actions/upload-artifact@v4
