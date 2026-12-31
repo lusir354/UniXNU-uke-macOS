@@ -61,6 +61,10 @@ jobs:
       - name: Host tools
         run: brew install openssl@3 ipsw
 
+      - name: Initialize UniXNU input cache
+        working-directory: UniXNU
+        run: ./unixnu fetch -D ../UniXNU-uke
+
       - name: Fetch the macOS 27.3 OS member
         working-directory: UniXNU
         run: |
